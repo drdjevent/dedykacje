@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zamów Piosenkę</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-white min-h-screen flex flex-col justify-between p-6">
+    <div class="max-w-md mx-auto w-full my-auto">
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-600">DJ / Impreza</h1>
+            <p class="text-slate-400 mt-2">Wpisz utwór, który chcesz usłyszeć!</p>
+        </div>
+
+        <form id="songForm" class="bg-slate-900 border border-slate-800 p-6 rounded-2xl shadow-2xl space-y-4">
+            <div>
+                <label class="block text-sm font-medium text-slate-300 mb-1">Wykonawca i Tytuł piosenki *</label>
+                <input type="text" id="song" required placeholder="np. Sanah - Szampan" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-pink-500 transition">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-slate-300 mb-1">Dedykacja / Pozdrowienia (opcjonalnie)</label>
+                <textarea id="dedication" rows="3" placeholder="np. Dla Oli z okazji urodzin!" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-pink-500 transition"></textarea>
+            </div>
+            <button type="submit" class="w-full bg-gradient-to-r from-purple-500 to-pink-600 text-white font-semibold py-3 rounded-xl shadow-lg hover:opacity-95 transition cursor-pointer">
+                Wyślij zamówienie 🎶
+            </button>
+        </form>
+
+        <div id="successMsg" class="hidden mt-4 p-4 bg-emerald-950/50 border border-emerald-800 text-emerald-300 rounded-xl text-center font-medium">
+            Twoje zamówienie zostało wysłane do DJ-a!
+        </div>
+    </div>
+
+    <footer class="text-center text-xs text-slate-600">
+        System zamawiania utworów &copy; 2026
+    </footer>
+
+    <script>
+        document.getElementById('songForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const song = document.getElementById('song').value;
+            const dedication = document.getElementById('dedication').value;
+
+            const res = await fetch('/api/request', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ song, dedication })
+            });
+
+            if (res.ok) {
+                document.getElementById('songForm').reset();
+                document.getElementById('successMsg').classList.remove('hidden');
+                setTimeout(() => document.getElementById('successMsg').classList.add('hidden'), 4000);
+            } else {
+                alert('Wystąpił błąd podczas wysyłania.');
+            }
+        });
+    </script>
+</body>
+</html>
